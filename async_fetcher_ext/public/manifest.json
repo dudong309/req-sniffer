@@ -1,0 +1,59 @@
+{
+  "name": "需求嗅探 - AsyncFetcher",
+  "version": "2.0.0",
+  "description": "基于 AsyncFetcher：从腾讯文档/摹客/禅道采集需求，推送服务端 LLM 提取",
+  "manifest_version": 3,
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["content.css"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "webRequest",
+    "declarativeContent",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "activeTab",
+    "notifications",
+    "scripting",
+    "downloads"
+  ],
+  "host_permissions": ["*://*/*"],
+  "web_accessible_resources": [
+    {
+      "resources": ["/images/app.png"],
+      "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["insert.js"],
+      "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["lib/singlefile/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "action": {
+    "default_popup": "index.html",
+    "default_icon": {
+      "16": "/images/app.png",
+      "32": "/images/app.png",
+      "48": "/images/app.png",
+      "128": "/images/app.png"
+    },
+    "default_title": "需求嗅探 - AsyncFetcher"
+  },
+  "icons": {
+    "16": "/images/app.png",
+    "32": "/images/app.png",
+    "48": "/images/app.png",
+    "128": "/images/app.png"
+  }
+}

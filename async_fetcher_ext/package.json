@@ -1,0 +1,23 @@
+{
+  "name": "req-sniffer-async-fetcher",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "需求嗅探 - 基于 AsyncFetcher 扩展：从腾讯文档/摹客/禅道采集需求",
+  "scripts": {
+    "dev": "vite -c vite.popup.config.js",
+    "build": "vite build -c vite.popup.config.js && vite build -c vite.content.config.js && vite build -c vite.background.config.js && node build.js",
+    "preview": "vite preview -c vite.popup.config.js"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "element-plus": "^2.4.4",
+    "vue": "^3.3.11",
+    "vue-router": "^4.2.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.5.2",
+    "sass": "^1.69.5",
+    "vite": "^5.0.8"
+  }
+}

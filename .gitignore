@@ -8,3 +8,9 @@ venv/
 *.sqlite
 data/uploads/
 *.log
+
+# AsyncFetcher 构建产物
+async_fetcher_ext/dist/
+async_fetcher_ext/_build_content/
+async_fetcher_ext/_build_background/
+async_fetcher_ext/node_modules/

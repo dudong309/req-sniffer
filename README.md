@@ -65,18 +65,89 @@ python3 -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 ### 2.2 浏览器插件
 
+**构建**：
+
+```bash
+cd async_fetcher_ext
+npm install
+npm run build
+```
+
+**加载**：
+
 1. 打开 Chrome → `chrome://extensions/`
 2. 开启「开发者模式」
-3. 点击「加载已解压的扩展程序」→ 选择 `extension/` 目录
+3. 点击「加载已解压的扩展程序」→ 选择 `async_fetcher_ext/dist/` 目录
 4. 插件图标出现在工具栏
+
+**开发调试**：
+
+```bash
+cd async_fetcher_ext
+npm run dev    # 启动 Vite dev server（仅 Popup 可预览）
+```
+
+> 注意：Content Script 和 Background Script 需要完整构建后加载到 Chrome 调试。
 
 ---
 
-## 三、核心变更（v3.0.0 vs v2.0.0）
+## 三、项目结构
+
+```
+req-sniffer/
+├── async_fetcher_ext/               # AsyncFetcher 扩展（Vue3 + Vite）
+│   ├── src/
+│   │   ├── background/              # Service Worker
+│   │   │   ├── index.js             # 消息路由（AsyncFetcher + 需求嗅探）
+│   │   │   ├── common.js            # IndexedDB 操作
+│   │   │   ├── message.js           # 消息处理辅助
+│   │   │   ├── installed.js         # 安装初始化
+│   │   │   └── server.js            # 需求嗅探服务端通信模块
+│   │   ├── content/                 # Content Script 入口
+│   │   │   ├── index.js             # XHR 监听 + 条件加载业务模块
+│   │   │   ├── content.vue          # XHR 监听浮动窗
+│   │   │   └── components/          # 接口列表对话框
+│   │   ├── content_modules/         # 需求嗅探业务模块
+│   │   │   ├── tencent_doc.js       # 腾讯文档 CDN 链接拦截
+│   │   │   ├── mockplus.js          # 摹客 SingleFile HTML 捕获
+│   │   │   └── zentao.js            # 禅道需求列表/详情提取
+│   │   ├── popup/                   # Popup（Vue3 + Element Plus）
+│   │   │   ├── views/collect/       # 采集面板
+│   │   │   ├── views/upload/        # 手工上传
+│   │   │   ├── views/admin/         # 管理后台入口
+│   │   │   ├── views/setting/       # 设置（含服务端配置）
+│   │   │   ├── views/login/         # AsyncTest 登录
+│   │   │   └── views/project/       # 项目管理
+│   │   ├── api/                     # API 封装
+│   │   └── common/                  # 公共组件/样式/工具
+│   ├── public/
+│   │   ├── manifest.json            # MV3 清单（已合并权限）
+│   │   ├── insert.js                # XHR 拦截注入脚本
+│   │   └── lib/singlefile/          # SingleFile 核心库
+│   ├── dist/                        # 构建产物（加载此目录到 Chrome）
+│   └── vite.*.config.js             # 三套 Vite 构建配置
+├── server/                          # 服务端（FastAPI v2.0.0）
+│   ├── main.py                      # 主入口
+│   ├── config.py                    # 配置管理
+│   ├── models.py                    # 数据模型
+│   ├── admin/                       # 管理后台
+│   ├── file_store/                  # 文件暂存管理
+│   ├── llm/                         # LLM 客户端
+│   └── parsers/                     # 文件解析器
+├── docs/
+│   └── design_and_tasks.md          # 详细设计文档
+└── 需求嗅探系统_任务分工表.xlsx
+```
+
+---
+
+## 四、核心变更（v3.0.0 vs v2.0.0）
 
 | 项目 | v2.0.0 | v3.0.0（当前）|
 |------|--------|---------------|
-| 浏览器插件 | 独立 Chrome 插件 | **AsyncFetcher 扩展** |
+| 浏览器插件 | 独立 Chrome 插件（原生JS） | **AsyncFetcher 扩展**（Vue3 + Vite） |
+| 构建系统 | 无 | **Vite 三套配置**（popup/content/background） |
+| Popup | 简单 HTML/JS | **Vue3 + Element Plus** 5个Tab页 |
 | 腾讯文档 | 拦截下载接口 | 复用 AsyncFetcher + **勾选/下载** |
 | 摹客 | 独立 SingleFile | AsyncFetcher **集成 SingleFile** + HTML 下载 |
 | 禅道需求 | 无 | **新增**：需求列表/详情提取 |
@@ -88,10 +159,12 @@ python3 -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 | 编辑记录 | 无 | **自动保存编辑记录** |
 | 知识库 | CompanyKB 自动写入 | **移除**，改为人工复制 |
 | 文件存储 | 无说明 | **暂存本地 + 定期删除** |
+| XHR 监听 | 无 | **AsyncFetcher 全局 XHR 监听 + 接口列表** |
+| AsyncTest 登录 | 无 | **复用 AsyncFetcher 登录体系** |
 
 ---
 
-## 四、API 接口
+## 五、API 接口
 
 ### POST /api/upload（JSON 推送）
 
@@ -135,7 +208,7 @@ title: 汇票原型
 
 ---
 
-## 五、配置项
+## 六、配置项
 
 | 环境变量 | 默认值 | 说明 |
 |-----------|---------|------|
@@ -151,7 +224,7 @@ title: 汇票原型
 
 ---
 
-## 六、开发任务分工表
+## 七、开发任务分工表
 
 > **`需求嗅探系统_任务分工表.xlsx`**（由 `scripts/gen_task_xlsx_v6.py` 生成）
 
